@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Habit Tracker</title>
+</head>
+<body>
+
+<h1>Habit Tracker</h1>
+
+<h2>Register User</h2>
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<input id="password" placeholder="Password">
+<button onclick="registerUser()">Register</button>
+
+<h2>Add Habit</h2>
+<input id="habitName" placeholder="Habit Name">
+<input id="userId" placeholder="User ID">
+<button onclick="addHabit()">Add Habit</button>
+
+<h2>View Habits</h2>
+<input id="viewUserId" placeholder="User ID">
+<button onclick="getHabits()">Get Habits</button>
+
+<ul id="habitList"></ul>
+
+<script>
+function registerUser() {
+    fetch('/users/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value
+        })
+    }).then(res => res.json()).then(data => {
+        alert("User Registered with ID: " + data.id);
+    });
+}
+
+function addHabit() {
+    fetch('/habits/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            name: document.getElementById('habitName').value,
+            userId: document.getElementById('userId').value
+        })
+    }).then(res => res.json()).then(data => {
+        alert("Habit Added!");
+    });
+}
+
+function getHabits() {
+    const userId = document.getElementById('viewUserId').value;
+
+    fetch('/habits/user/' + userId)
+    .then(res => res.json())
+    .then(data => {
+        const list = document.getElementById('habitList');
+        list.innerHTML = '';
+
+        data.forEach(habit => {
+            const li = document.createElement('li');
+            li.innerHTML = habit.name + 
+                " <button onclick='completeHabit(" + habit.id + ")'>Done</button>";
+            list.appendChild(li);
+        });
+    });
+}
+
+function completeHabit(habitId) {
+    fetch('/habits/complete/' + habitId, {
+        method: 'POST'
+    }).then(res => res.text()).then(msg => {
+        alert(msg);
+    });
+}
+</script>
+
+</body>
+</html>
